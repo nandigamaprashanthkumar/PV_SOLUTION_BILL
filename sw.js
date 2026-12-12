@@ -1,5 +1,5 @@
 /* PV Billing — service worker (offline app shell) */
-var CACHE = 'pv-billing-v4';
+var CACHE = 'pv-billing-v5';
 var ASSETS = [
   './', './index.html', './app.js', './invoice-pdf.js', './logo.js',
   './vendor/jspdf.umd.min.js', './manifest.webmanifest',

@@ -6,25 +6,25 @@
   var fmt = window.PVInvoice.formatINR;
 
   // ---------- defaults ----------
-  // Public-safe defaults: NO business/bank data is baked into the public app.
-  // Your real details load from the private pv-settings.json via Settings -> Import.
+  // PV Solutions business details, baked in so the app is never blank on any device.
+  // (All of this already prints on every invoice sent to customers.)
   var DEFAULTS = {
     name: 'PV SOLUTIONS',
-    addr: '',
-    gstin: '',
-    sign: '',
-    loc: '',
-    mail: '',
-    phone: '',
+    addr: 'Ground floor #42-489/4/B,\nAnjaiah Nagar,\nJagathgiri Gutta,\nHYD, TELANGANA. - 500037',
+    gstin: '36ADYPN4649P1ZB',
+    sign: 'NAGESWARA RAO N',
+    loc: 'Hyderabad',
+    mail: 'pvsolution.pv@gmail.com',
+    phone: '9885249705',
     logo: '',
-    bankName: '',
+    bankName: 'PV SOLUTIONS',
     bankNo: '',
-    bankBranch: '',
-    bankIfsc: '',
+    bankBranch: 'CHINTAL',
+    bankIfsc: 'UBIN0813109',
     tmpl: 'PVSOL.PV/{FY}/ IN - {NUM}',
     pad: 3,
     resetEachFY: true,
-    counters: {},
+    counters: { '2026-27': 10 },
     dcgst: 9, dsgst: 9, digst: 18,
     gid: '', driveRoot: 'PV_SOLUTION_BILL',
     gasUrl: '', gasSecret: '', ghOwner: '', ghRepo: 'PV_SOLUTION_BILL_INVOICES'
@@ -32,9 +32,14 @@
 
   var S = {}; // settings
   function loadSettings() {
-    try { S = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('pv_settings') || '{}')); }
-    catch (e) { S = Object.assign({}, DEFAULTS); }
-    if (!S.counters) S.counters = {};
+    var stored = {};
+    try { stored = JSON.parse(localStorage.getItem('pv_settings') || '{}'); } catch (e) { stored = {}; }
+    S = Object.assign({}, DEFAULTS, stored);
+    // Backfill empty business/bank fields from the baked-in defaults, so the baked details
+    // still appear on a device that previously saved a blank settings object.
+    ['name', 'addr', 'gstin', 'sign', 'loc', 'mail', 'phone', 'bankName', 'bankNo', 'bankBranch', 'bankIfsc']
+      .forEach(function (k) { if (!S[k] && DEFAULTS[k]) S[k] = DEFAULTS[k]; });
+    if (!S.counters || !Object.keys(S.counters).length) S.counters = Object.assign({}, DEFAULTS.counters);
   }
   function saveSettings() { localStorage.setItem('pv_settings', JSON.stringify(S)); }
 
